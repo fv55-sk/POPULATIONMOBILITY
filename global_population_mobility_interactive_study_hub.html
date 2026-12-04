@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Population &amp; Mobility Study Hub</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (Zero External Dependencies)
+    ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-dark: #0f172a;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border: #e2e8f0;
+      --primary: #3730a3;
+      --primary-light: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --emerald-border: #6ee7b7;
+      --amber: #92400e;
+      --amber-bg: #fef08a;
+      --amber-border: #eab308;
+      --rose: #be123c;
+      --rose-bg: #ffe4e6;
+      --rose-border: #fda4af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Highlight Mode Styles (Default ON) */
+    .hl-term, .hl-stat {
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 5px;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body.highlights-on .hl-term {
+      background-color: var(--amber-bg);
+      color: #1e1b4b;
+      border-bottom: 2px solid var(--amber-border);
+    }
+
+    body.highlights-on .hl-stat {
+      background-color: var(--emerald-bg);
+      color: #064e3b;
+      border-bottom: 2px solid #10b981;
+    }
+
+    body:not(.highlights-on) .hl-term {
+      color: var(--primary);
+    }
+
+    body:not(.highlights-on) .hl-stat {
+      color: var(--emerald);
+    }
+
+    /* =========================================================================
+       2. STICKY TOP HEADER & NAVIGATION
+    ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #312e81, #047857);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .hl-toggle-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: #fef9c3;
+      color: #713f12;
+      transition: all 0.2s ease;
+    }
+
+    .hl-toggle-btn.off {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .hl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #eab308;
+    }
+
+    .hl-toggle-btn.off .hl-dot {
+      background: #94a3b8;
+    }
+
+    /* =========================================================================
+       3. LAYOUT & SHARED COMPONENTS
+    ========================================================================= */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 84px;
+    }
+
+    @media (min-width: 640px) {
+      .section-card {
+        padding: 32px;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-indigo {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-emerald {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-rose {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-dark {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .box-dark h3, .box-dark h4 {
+      color: #ffffff;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .tag-indigo { background: #3730a3; color: #fff; }
+    .tag-emerald { background: #047857; color: #fff; }
+    .tag-amber { background: #b45309; color: #fff; }
+    .tag-rose { background: #be123c; color: #fff; }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #064e3b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-md);
+      scroll-margin-top: 84px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card { padding: 40px; }
+    }
+
+    .hero-card h1 {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 800;
+      margin: 10px 0 8px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card h1 { font-size: 36px; }
+    }
+
+    .hero-meta {
+      font-size: 14px;
+      color: #c7d2fe;
+      margin-bottom: 16px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch-term {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+    }
+
+    .swatch-stat {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--emerald-bg);
+      border: 1px solid #10b981;
+    }
+
+    /* Plain-English Accordion */
+    .accordion {
+      margin-top: 20px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      background: #f5f7ff;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e1b4b;
+      text-align: left;
+    }
+
+    .accordion-trigger:hover {
+      background: #eef2ff;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 14px;
+      color: var(--text-main);
+      border-top: 1px solid #e0e7ff;
+    }
+
+    .accordion.open .accordion-body {
+      display: block;
+      padding-top: 12px;
+    }
+
+    /* Milestone Explorer */
+    .ms-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    @media (min-width: 640px) {
+      .ms-btn-row { grid-template-columns: repeat(7, 1fr); }
+    }
+
+    .ms-btn {
+      cursor: pointer;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .ms-btn strong {
+      display: block;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    .ms-btn span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ms-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .ms-btn.active strong, .ms-btn.active span {
+      color: #ffffff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3730a3, #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Filter Pills & Category Tabs */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn, .tab-btn {
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn.active, .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Bar Chart for Student Migration */
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-val {
+      height: 100%;
+      background: #3730a3;
+      border-radius: 999px;
+    }
+
+    /* Glossary Search */
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .input-ctrl {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .input-ctrl:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    /* Flashcards */
+    .fc-stage {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+    }
+
+    .fc-card {
+      max-width: 680px;
+      margin: 18px auto;
+      min-height: 230px;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.25s ease;
+      box-shadow: var(--shadow-md);
+      user-select: none;
+    }
+
+    .fc-card.front {
+      background: #ffffff;
+      color: #0f172a;
+      text-align: center;
+      align-items: center;
+      border: 2px solid #c7d2fe;
+    }
+
+    .fc-card.back {
+      background: #ecfdf5;
+      color: #0f172a;
+      text-align: left;
+      border: 2px solid #34d399;
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .fc-btn {
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transition: background 0.18s ease;
+    }
+
+    .fc-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .fc-btn-primary {
+      background: #10b981;
+      color: #064e3b;
+      border-color: #10b981;
+    }
+
+    .fc-btn-primary:hover {
+      background: #34d399;
+    }
+
+    /* Statement I & II Quiz */
+    .quiz-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-item.correct {
+      border-color: #6ee7b7;
+      background: #f0fdf4;
+    }
+
+    .quiz-item.incorrect {
+      border-color: #fda4af;
+      background: #fff1f2;
+    }
+
+    .stmt-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stmt-box.stmt-true {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .stmt-box.stmt-false {
+      border-color: #f43f5e;
+      background: #fff1f2;
+    }
+
+    .stmt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .badge-tf {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-true { background: #047857; color: #fff; }
+    .badge-false { background: #be123c; color: #fff; }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .opt-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .opt-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.opt-correct {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .opt-btn.opt-wrong {
+      background: #be123c;
+      border-color: #be123c;
+      color: #ffffff;
+    }
+
+    .opt-btn.opt-dim {
+      opacity: 0.55;
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.fb-ok {
+      background: #d1fae5;
+      color: #064e3b;
+      border: 1px solid #6ee7b7;
+    }
+
+    .quiz-feedback.fb-no {
+      background: #ffe4e6;
+      color: #881337;
+      border: 1px solid #fda4af;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="highlights-on">
+
+  <!-- =========================================================================
+       STICKY TOP HEADER
+  ========================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">GM</div>
+        <div>
+          <div class="brand-title">Global Population &amp; Mobility Study Hub</div>
+          <div class="brand-sub">MADE4Learners Framework &bull; Rey R. Dela Victoria, MPA</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Study Sections">
+        <a href="#sec-overview" class="nav-pill">Overview</a>
+        <a href="#sec-demographics" class="nav-pill">Demographics</a>
+        <a href="#sec-proscons" class="nav-pill">Pros &amp; Cons</a>
+        <a href="#sec-mobility" class="nav-pill">Mobility Types</a>
+        <a href="#sec-phases" class="nav-pill">3-Phase Process</a>
+        <a href="#sec-glossary" class="nav-pill">Glossary</a>
+        <a href="#sec-flashcards" class="nav-pill">Flashcards</a>
+        <a href="#sec-quiz" class="nav-pill">Quiz</a>
+      </nav>
+
+      <button type="button" id="hl-toggle" class="hl-toggle-btn" aria-pressed="true">
+        <span class="hl-dot"></span>
+        <span id="hl-toggle-label">Highlight Key Terms: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================================
+         1. HERO & LEARNING OBJECTIVES (Slides 1-3)
+    ========================================================================= -->
+    <section id="sec-overview" class="hero-card">
+      <span class="tag tag-emerald">61-Slide Complete Synthesis</span>
+      <h1>Global Population &amp; Mobility</h1>
+      <div class="hero-meta">Lecture Framework by <strong>Rey R. Dela Victoria, MPA</strong> &bull; Interactive Study &amp; Exam Prep Guide</div>
+      <p style="margin:0; font-size:15px; color:#e2e8f0; max-width:820px;">
+        Understand how human populations grow, age, and move across borders—and examine the economic, social, cultural, and policy forces shaping global migration today.
+      </p>
+
+      <div class="grid-3" style="margin-top:22px;">
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#a5b4fc; text-transform:uppercase;">Objective 1 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Demographic Transition Theory</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Explain the theory of demographic transition as it affects global population growth, life expectancy gaps, and stabilization.</p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Objective 2 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Drivers of Global Movement</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Analyze the political, economic, cultural, and social factors underlying voluntary and forced global movements of people.</p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#fde68a; text-transform:uppercase;">Objective 3 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Labor Export Policy</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Explain the costs and benefits of a country's labor export policy, weighing remittances against worker abuse and brain drain.</p>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch-term"></span> Core Term / Definition (Amber Highlight)</span>
+        <span class="legend-item"><span class="swatch-stat"></span> Key Statistic / Data Figure (Emerald Highlight)</span>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. MODULE 1: POPULATION & DEMOGRAPHIC TRANSITION (Slides 4-18)
+    ========================================================================= -->
+    <section id="sec-demographics" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 1 &bull; Slides 4 – 18</span>
+          <h2>Population, Overpopulation &amp; Demographic Transition</h2>
+        </div>
+        <span class="tag tag-indigo">Core Foundations</span>
+      </div>
+
+      <!-- Core Definitions -->
+      <div class="grid-3">
+        <div class="box">
+          <div class="eyebrow">Slide 5</div>
+          <h4><span class="hl-term">Population</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            Referred to as the <strong>number of people living in a particular place</strong> <em>(Oxford English Dictionary, 2010)</em>.
+          </p>
+        </div>
+
+        <div class="box-emerald">
+          <div class="eyebrow" style="color:var(--emerald);">Slide 11</div>
+          <h4><span class="hl-term">World Population</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            The total number of humans currently living. As of April 20, 2025, estimated at <span class="hl-stat">8,218,295,976</span> (~8.22 billion).
+          </p>
+        </div>
+
+        <div class="box-amber">
+          <div class="eyebrow" style="color:var(--amber);">Slide 6</div>
+          <h4><span class="hl-term">Overpopulation</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            Occurs when a species population <strong>exceeds the <span class="hl-term">carrying capacity</span> of its ecological niche</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Causes of Overpopulation -->
+      <div class="box-dark" style="margin-top:18px;">
+        <div style="font-size:11px; font-weight:800; color:#fde047; text-transform:uppercase; letter-spacing:0.06em;">Slide 6 &bull; Four Direct Drivers</div>
+        <h3 style="font-size:17px; margin:4px 0 12px;">What Causes Overpopulation?</h3>
+        <div class="grid-4">
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">1. Increase in Births</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">A rise in the <span class="hl-term">fertility rate</span> adds more newborns to the population.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">2. Decline in Mortality</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">A drop in the <span class="hl-term">mortality rate</span> means fewer deaths and longer lifespans.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">3. Increase in Immigration</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">Net inflow of migrants moving into a region faster than resources expand.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">4. Resource Depletion</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">An <span class="hl-term">unsustainable biome</span> and depletion of essential natural resources.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Countries Snapshot (Slides 7-10) -->
+      <div style="margin-top:20px;">
+        <h3 style="font-size:16px; margin-bottom:10px;">Top Countries Population Snapshot (As of April 20, 2025 &bull; Slides 7–10)</h3>
+        <div class="grid-4">
+          <div class="box-indigo">
+            <span class="tag tag-indigo">Rank #1 &bull; Slide 7</span>
+            <h4 style="margin-top:8px; font-size:16px;">India</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">1,463,865,525</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">1,456,270,964</span>. Grew dramatically from <span class="hl-stat">350 million</span> people 69 years ago.</p>
+          </div>
+
+          <div class="box">
+            <span class="tag">Rank #2 &bull; Slide 8</span>
+            <h4 style="margin-top:8px; font-size:16px;">China</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">1,416,096,094</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">1,417,986,118</span>. Densely concentrated along the eastern coast (&gt;900 people/km&sup2;).</p>
+          </div>
+
+          <div class="box">
+            <span class="tag">Rank #3 &bull; Slide 10</span>
+            <h4 style="margin-top:8px; font-size:16px;">United States</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">346,190,409</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Followed in Top 10 by Indonesia (#4), Pakistan (#5), Nigeria (#6), Brazil (#7), Bangladesh (#8), Russia (#9), Ethiopia (#10).</p>
+          </div>
+
+          <div class="box-emerald">
+            <span class="tag tag-emerald">Rank #14 &bull; Slides 9–10</span>
+            <h4 style="margin-top:8px; font-size:16px;">Philippines</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">116,786,962</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">116,232,986</span>. Ranks 14th globally, right behind Mexico (#11), Japan (#12), and Egypt (#13).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 1950-2050 World Population Milestone Explorer (Slide 12) -->
+      <div class="box" style="margin-top:20px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h3 style="font-size:16px;">Interactive World Population Milestones: 1950–2050 (Slide 12)</h3>
+            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Click each billion-person milestone to see how fast global population expanded (U.S. Census Bureau Data).</p>
+          </div>
+          <span class="tag tag-indigo">Interactive Timeline</span>
+        </div>
+
+        <div class="ms-btn-row" id="ms-buttons">
+          <button type="button" class="ms-btn active" data-ms="0"><strong>1960</strong><span>3 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="1"><strong>1974</strong><span>4 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="2"><strong>1987</strong><span>5 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="3"><strong>1999</strong><span>6 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="4"><strong>2011</strong><span>7 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="5"><strong>2025</strong><span>~8 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="6"><strong>2042</strong><span>9 Billion</span></button>
+        </div>
+
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:16px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px;">
+            <div>
+              <span id="ms-year" style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">Milestone Year: 1960</span>
+              <h4 id="ms-title" style="font-size:20px; margin-top:2px;">3 Billion People</h4>
+            </div>
+            <span id="ms-pct-label" style="font-size:13px; font-weight:700; color:var(--emerald);">33% of 9B Projection</span>
+          </div>
+          <p id="ms-context" style="margin:8px 0 10px; font-size:14px; color:var(--text-muted);">
+            Starting from ~2.5 billion in 1950, post-WWII sanitation, antibiotics, and vaccines sharply lowered mortality rates and pushed humanity to 3 billion by 1960.
+          </p>
+          <div class="progress-track">
+            <div class="progress-fill" id="ms-bar" style="width:33%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demographic Transition Theory & Rapid Growth Triangle (Slides 15-18) -->
+      <div class="box-indigo" style="margin-top:20px;">
+        <div class="eyebrow">Slides 15 – 17 &bull; Core Theory</div>
+        <h3 style="font-size:18px; margin-bottom:8px;"><span class="hl-term">Demographic Transition</span></h3>
+        <p style="font-size:14px; margin:0 0 12px;">
+          A <strong>singular historical period during which <span class="hl-term">fertility and mortality rates decline</span> from high levels to low levels</strong> in a particular country or region. While the general outline of the transition is the same for all countries, the <strong>pace and timing vary</strong>.
+        </p>
+
+        <div class="grid-2">
+          <div style="background:#ffffff; padding:14px; border-radius:10px; border:1px solid var(--primary-border); font-size:13px;">
+            <strong>Life Expectancy Gap (Shigeyuki et al., 2002 &bull; Slide 16):</strong><br />
+            The effect of demographic transition is the <span class="hl-term">enormous gap in life expectancy</span> that emerged between <strong>Japan and the West</strong> on one hand, and the <strong>rest of the world</strong> on the other.
+          </div>
+          <div style="background:#ffffff; padding:14px; border-radius:10px; border:1px solid var(--primary-border); font-size:13px;">
+            <strong>Late 21st-Century Stabilization (Slide 17):</strong><br />
+            Current signs show that rapid growth in human numbers will be followed by a <span class="hl-term">significant slowdown</span> in the rate of increase and will actually <span class="hl-term">stabilize late in the 21st century</span>.
+          </div>
+        </div>
+
+        <!-- Slide 18 Triangle -->
+        <div style="margin-top:14px; background:#ffffff; padding:16px; border-radius:10px; border:1px solid var(--primary-border);">
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--primary); margin-bottom:8px;">Slide 18 &bull; Rapid Population Growth Dynamics</div>
+          <div class="grid-3">
+            <div class="box-rose" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--rose);">1. Land &amp; Resource Strain</strong>
+              <p style="margin:4px 0 0; font-size:12px;">More people means more used-up resources, testing the <span class="hl-term">land's producing capacity</span>.</p>
+            </div>
+            <div class="box-amber" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--amber);">2. Climate Change</strong>
+              <p style="margin:4px 0 0; font-size:12px;">Meeting surging <span class="hl-term">energy demands</span> for a growing population accelerates <span class="hl-term">climate change</span>.</p>
+            </div>
+            <div class="box-emerald" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--emerald);">3. Technology as Coping Mechanism</strong>
+              <p style="margin:4px 0 0; font-size:12px;">Population is a <span class="hl-term">valuable resource</span>—human minds develop <span class="hl-term">technology as a coping mechanism</span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Guide Accordion -->
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span>Plain-English Guide: Why do Demographic Transition &amp; Overpopulation matter?</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="accordion-body">
+          <p style="margin:0 0 8px;">
+            <strong>1. Overpopulation is about resources, not just headcount:</strong> Because overpopulation means exceeding <em>carrying capacity</em>, a region with scarce food, water, or housing can be overpopulated even with a moderate population—while technological innovation can raise carrying capacity.
+          </p>
+          <p style="margin:0;">
+            <strong>2. Why timing creates global inequality and migration:</strong> Western countries and Japan entered the Demographic Transition early, achieving high life expectancy and low birth rates decades ago (and now face aging populations). Developing countries entered later, experiencing rapid youth population booms that create intense pressure for jobs and migration.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. MODULE 2: ADVANTAGES VS. DISADVANTAGES (Slides 19-28)
+    ========================================================================= -->
+    <section id="sec-proscons" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 2 &bull; Slides 19 – 28</span>
+          <h2>Advantages &amp; Disadvantages of Population Growth</h2>
+        </div>
+        <div class="pill-group" id="pc-filters">
+          <button type="button" class="filter-btn active" data-pc="all">Show All (6)</button>
+          <button type="button" class="filter-btn" data-pc="pro">Advantages (2)</button>
+          <button type="button" class="filter-btn" data-pc="con">Disadvantages &amp; Case (4)</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="pc-grid">
+        <!-- Advantage 1 -->
+        <div class="box-emerald pc-card" data-type="pro">
+          <span class="tag tag-emerald">Advantage 1 &bull; Slides 20–22</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Industrial, Medical &amp; Agricultural Innovation</span></h3>
+          <p style="font-size:14px; margin:0;">
+            More people generate more scientists, workers, and problem-solving urgency—driving breakthroughs in <strong>industrial energy</strong>, <strong>modern medicine</strong> (antiretrovirals like <em>Atripla</em>, vaccines, minimally invasive surgery), and <strong>high-yield agriculture</strong> (greenhouse farming, vertical crops, and water irrigation engineering).
+          </p>
+        </div>
+
+        <!-- Advantage 2 -->
+        <div class="box-emerald pc-card" data-type="pro">
+          <span class="tag tag-emerald">Advantage 2 &bull; Slide 23</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Economic Growth</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More consumers, the happier the economy."</strong> A growing population expands domestic consumer demand for food, clothing, housing, and services, stimulating business investment, production, and job creation.
+          </p>
+        </div>
+
+        <!-- Disadvantage 1 -->
+        <div class="box-rose pc-card" data-type="con">
+          <span class="tag tag-rose">Disadvantage 1 &bull; Slide 24</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Food Shortage</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More people, more mouths to feed."</strong> When rapid population growth outpaces food production and distribution, communities suffer malnutrition, hunger, and severe humanitarian aid bottlenecks.
+          </p>
+        </div>
+
+        <!-- Disadvantage 2 -->
+        <div class="box-rose pc-card" data-type="con">
+          <span class="tag tag-rose">Disadvantage 2 &bull; Slide 25</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Property Shortage</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More inhabitants, greater the space needed."</strong> High urban density inflates land and rent prices, triggering housing unaffordability protests (<em>"Homes for people, not property for profit"</em>).
+          </p>
+        </div>
+
+        <!-- Disadvantage 3 -->
+        <div class="box-amber pc-card" data-type="con">
+          <span class="tag tag-amber">Disadvantage 3 &bull; Slide 26</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Aging Dependency</span></h3>
+          <p style="font-size:14px; margin:0;">
+            Measured by the <span class="hl-term">Old-age dependency ratio</span> <strong>[65+ / (15–64)]</strong>—the number of working-age adults per senior aged 65+. In the <strong>EU27</strong>, there were <span class="hl-stat">4 working-age people</span> per senior in 2010, projected to drop to <span class="hl-stat">only 2</span> by 2060.
+          </p>
+        </div>
+
+        <!-- Case Talk: Rohingya -->
+        <div class="box pc-card" data-type="con">
+          <span class="tag tag-indigo">Case Talk &bull; Slides 27–28</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Rohingya Tribe</span> (Displacement &amp; Statelessness)</h3>
+          <p style="font-size:14px; margin:0;">
+            Highlights how demographic pressures, ethnic persecution, and political exclusion in Myanmar forced hundreds of thousands of Rohingya people into statelessness and perilous cross-border flight into neighboring countries.
+          </p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span>Plain-English Guide: Why is Aging Dependency a hidden economic challenge?</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="accordion-body">
+          <p style="margin:0;">
+            When a country finishes its Demographic Transition and people live much longer while having fewer children, the workforce shrinks relative to retirees. In the EU27, going from <strong>4 workers per senior (2010)</strong> down to <strong>2 workers per senior (2060)</strong> means half as many taxpayers must fund pensions, healthcare, and elder care—which is why many developed nations rely on migrant workers to fill labor gaps!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. MODULE 3: MOBILITY & MIGRATION CATEGORIES (Slides 29-57)
+    ========================================================================= -->
+    <section id="sec-mobility" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 3 &bull; Slides 29 – 57</span>
+          <h2>Mobility, Migration Drivers &amp; Global Categories</h2>
+        </div>
+        <span class="tag tag-indigo">Global Movements</span>
+      </div>
+
+      <!-- Core Definitions Grid -->
+      <div class="grid-2">
+        <div class="box">
+          <div class="eyebrow">Slide 30 vs. Slide 31</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Mobility</span> vs. <span class="hl-term">Population Mobility (Migration)</span></h4>
+          <p style="font-size:14px; margin:0 0 8px;">
+            <strong>Mobility:</strong> Movement of people from <strong>place to place</strong>, <strong>job to job</strong>, or <strong>social class to social class</strong>.
+          </p>
+          <p style="font-size:14px; margin:0;">
+            <strong>Population Mobility / Migration:</strong> Geographic movement involving a <strong>change in the place of usual residence</strong> with the intention of staying at the destination <strong>permanently or for a long period of time</strong>.
+          </p>
+        </div>
+
+        <div class="box">
+          <div class="eyebrow">Slide 29 &bull; Directional Terms</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Immigration</span> vs. <span class="hl-term">Emigration</span></h4>
+          <p style="font-size:14px; margin:0 0 8px;">
+            <strong>Immigration:</strong> Movement of people <strong>INTO</strong> an area or country.
+          </p>
+          <p style="font-size:14px; margin:0;">
+            <strong>Emigration:</strong> Movement of people <strong>OUT OF</strong> an area or country.
+          </p>
+        </div>
+
+        <div class="box-indigo">
+          <div class="eyebrow">Slides 33, 49 &amp; 50 &bull; Within Borders</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Internal Migration</span></h4>
+          <p style="font-size:14px; margin:0 0 6px;">Population movements <strong>within a country</strong>:</p>
+          <ul style="margin:0; padding-left:18px; font-size:13px;">
+            <li><span class="hl-term">Rural-Urban Migration</span> (Slide 49): Drift to cities in the <strong>developing world</strong>, causing rapid urban growth.</li>
+            <li><span class="hl-term">Counter-Urbanisation</span> (Slide 50): People in the <strong>developed world</strong> leaving large cities for smaller communities for <strong>quality of life</strong> reasons.</li>
+          </ul>
+        </div>
+
+        <div class="box-emerald">
+          <div class="eyebrow" style="color:var(--emerald);">Slides 34 – 35 &bull; Across Borders</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">International Migration</span></h4>
+          <p style="font-size:14px; margin:0;">
+            Population movements <strong>across national borders</strong>. According to the Human Development Report, <span class="hl-stat">1 out of 7 people</span> live outside their country or region of origin.
+          </p>
+        </div>
+      </div>
+
+      <!-- 6 Features of Population Movements (Slide 36) -->
+      <div class="box" style="margin-top:18px;">
+        <h3 style="font-size:16px; margin-bottom:10px;">6 Features of Contemporary Population Movements (Slide 36)</h3>
+        <div class="grid-3" style="font-size:13px;">
+          <div><strong>1.</strong> <span class="hl-term">Globalisation of Migration</span> (more countries involved simultaneously)</div>
+          <div><strong>2.</strong> <span class="hl-term">Increase in Volume</span> of migration across all global regions</div>
+          <div><strong>3.</strong> <span class="hl-term">Growing Diversity</span> in the types of migration</div>
+          <div><strong>4.</strong> <span class="hl-term">Increasing Portion of Women</span> in global migration flows</div>
+          <div><strong>5.</strong> Increasing international mobility of <span class="hl-term">Highly Qualified Workers</span></div>
+          <div><strong>6.</strong> <span class="hl-term">Economic and Social Change</span> in Newly Industrialized Countries (NICs)</div>
+        </div>
+      </div>
+
+      <!-- Voluntary vs Forced & Ritzer (Slides 37-39) -->
+      <div class="box-dark" style="margin-top:18px;">
+        <div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Slides 37 – 39 &bull; Drivers &amp; Sociological Metaphor</div>
+        <h3 style="font-size:17px; margin:4px 0 12px;">Why Do People Migrate? Voluntary vs. Forced &amp; Ritzer (2015)</h3>
+        <div class="grid-2">
+          <div style="background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:14px;">
+            <h4 style="color:#6ee7b7; font-size:15px;"><span class="hl-term">Voluntary Migration</span> &amp; <span class="hl-term">Tourists</span></h4>
+            <p style="margin:6px 0; font-size:13px; color:#e2e8f0;">
+              Moving by choice to <strong>improve economic and social wellbeing</strong> and/or gain <strong>personal freedom</strong>.
+            </p>
+            <p style="margin:0; font-size:12px; color:#a7f3d0;">
+              <strong>Ritzer (2015) — Tourists:</strong> People on the move because they <strong>want to be</strong> and because they <strong>can afford it</strong>.
+            </p>
+          </div>
+
+          <div style="background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.35); border-radius:10px; padding:14px;">
+            <h4 style="color:#fda4af; font-size:15px;"><span class="hl-term">Forced Migration</span> &amp; <span class="hl-term">Vagabonds</span></h4>
+            <p style="margin:6px 0; font-size:13px; color:#e2e8f0;">
+              Initiated by <strong>circumstances beyond the individual's control</strong>—such as <strong>natural disasters, civil unrest, or war</strong>.
+            </p>
+            <p style="margin:0; font-size:12px; color:#fecdd3;">
+              <strong>Ritzer (2015) — Vagabonds:</strong> People on the move because they <strong>have to be</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5-Tab Migration Explorer (Slides 40-57) -->
+      <div style="margin-top:22px;">
+        <h3 style="font-size:17px; margin-bottom:10px;">Explore the 5 Types of Migration &amp; Labor Export Policy (Slides 40–57)</h3>
+        <div class="pill-group" id="mig-tabs" style="margin-bottom:14px;">
+          <button type="button" class="tab-btn active" data-tab="tab-contract">1. Contract &amp; Labor Export</button>
+          <button type="button" class="tab-btn" data-tab="tab-resettle">2. Resettlement</button>
+          <button type="button" class="tab-btn" data-tab="tab-business">3. Business (TNCs)</button>
+          <button type="button" class="tab-btn" data-tab="tab-student">4. Student Migration</button>
+          <button type="button" class="tab-btn" data-tab="tab-refugee">5. Refugees &amp; Case Talks</button>
+        </div>
+
+        <!-- Tab 1: Contract & Labor Migration -->
+        <div class="box mig-panel" id="tab-contract">
+          <span class="tag tag-amber">Slides 41 – 48 &bull; Objective 3 Focus</span>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Contract Migration</span> &amp; <span class="hl-term">Guest Workers</span></h4>
+          <p style="font-size:14px; margin:0 0 12px;">
+            Workers are <strong>contracted for employment for a specific period of time</strong>, and income (<span class="hl-term">remittances</span>) is often sent home to their families. A <span class="hl-term">Guest Worker</span> is a foreign national permitted to live and work temporarily in a host country (most perform manual labor, construction, or domestic work).
+          </p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="box-rose" style="padding:14px;">
+              <strong style="color:var(--rose); font-size:13px;"><span class="hl-term">PUSH FACTORS</span> (Slide 43)</strong>
+              <p style="margin:4px 0 0; font-size:13px;">Drive workers out of home countries—primarily <strong>lack of employment in home countries</strong>.</p>
+            </div>
+            <div class="box-emerald" style="padding:14px;">
+              <strong style="color:var(--emerald); font-size:13px;"><span class="hl-term">PULL FACTORS</span> (Slide 43)</strong>
+              <p style="margin:4px 0 0; font-size:13px;">Draw workers abroad—primarily <strong>work available elsewhere</strong>.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div style="background:#fff; border:1px solid var(--emerald-border); border-radius:10px; padding:14px;">
+              <strong style="color:var(--emerald); font-size:14px;">Benefits: Global Remittance Leaders (Malkin, 2007 &bull; Slide 44)</strong>
+              <ul style="margin:8px 0 0; padding-left:18px; font-size:13px;">
+                <li><strong>India:</strong> <span class="hl-stat">$24.5 billion</span></li>
+                <li><strong>China:</strong> <span class="hl-stat">$21.1 billion</span></li>
+                <li><strong>Philippines:</strong> <span class="hl-stat">$14.7 billion</span></li>
+              </ul>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--rose-border); border-radius:10px; padding:14px;">
+              <strong style="color:var(--rose); font-size:14px;">Costs, Abuses &amp; State Restrictions (Slides 45–48)</strong>
+              <ul style="margin:8px 0 0; padding-left:18px; font-size:13px;">
+                <li><strong>Worker Exploitation (Slide 45):</strong> Over <span class="hl-stat">500,000</span> foreign-born domestic workers in Saudi Arabia (2013; <span class="hl-stat">8,429,401</span> expatriates in 2010), many from the Philippines, Thailand, and South Korea, suffered underpayment, overwork, confinement, and physical/sexual abuse.</li>
+                <li><strong>Barriers &amp; Controls (Slides 46–48):</strong> Unskilled/illegal migrants live on society's margins. States restrict flows due to the <span class="hl-term">Westphalian conception of the nation-state</span>, domestic workforce loss (Shamir, 2005), conflict with locals, terrorism concerns, and border fences (e.g., US-Mexico border).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Resettlement Migration -->
+        <div class="box mig-panel hidden" id="tab-resettle">
+          <span class="tag tag-indigo">Slide 40</span>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Resettlement Migration</span></h4>
+          <p style="font-size:14px; margin:0;">
+            Occurs when people choose to migrate and <strong>settle permanently in another country</strong> for a <strong>better quality of life for themselves and their children</strong>. Many others also migrate through resettlement to seek <strong>family reunion</strong> with previous immigrants.
+          </p>
+        </div>
+
+        <!-- Tab 3: Business Migration -->
+        <div class="box mig-panel hidden" id="tab-business">
+          <span class="tag tag-indigo">Slide 51</span>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Business Migration</span> &amp; <span class="hl-term">Transnational Corporations (TNCs)</span></h4>
+          <p style="font-size:14px; margin:0 0 10px;">
+            <strong>Transnational Corporations (TNCs)</strong> are incorporated or unincorporated enterprises comprising <strong>parent enterprises and their foreign affiliates</strong> operating in multiple countries (e.g., <strong>Nike</strong>, <strong>Volkswagen</strong>).
+          </p>
+          <p style="font-size:14px; margin:0;">
+            The global growth of TNCs directly results in the international movement of <span class="hl-term">highly qualified executives and professionals</span> across national borders.
+          </p>
+        </div>
+
+        <!-- Tab 4: Student Migration -->
+        <div class="box mig-panel hidden" id="tab-student">
+          <span class="tag tag-indigo">Slides 52 – 53</span>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Student Migration</span></h4>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong><span class="hl-term">Foreign Students</span></strong>
+              <p style="margin:6px 0 0; font-size:13px;">Non-citizens currently enrolled in <strong>higher education degree courses</strong> abroad (includes both non-resident visa holders and permanent residents).</p>
+            </div>
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong><span class="hl-term">Credit-Mobile Students</span> (Van Mol &amp; Ekamper, 2016)</strong>
+              <p style="margin:6px 0 0; font-size:13px;">"Study-abroad" or exchange students (such as in the <strong>EU's Erasmus programme</strong>) who remain enrolled in their home countries while receiving credits from foreign institutions.</p>
+            </div>
+          </div>
+
+          <div style="background:#fff; padding:16px; border-radius:10px; border:1px solid var(--border);">
+            <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Share of Foreign Students by Host Country (Slide 53)</div>
+            <div class="bar-row"><div class="bar-label"><span>United States</span><span class="hl-stat">35%</span></div><div class="bar-bg"><div class="bar-val" style="width:35%;"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>United Kingdom</span><span class="hl-stat">20%</span></div><div class="bar-bg"><div class="bar-val" style="width:20%; background:#047857;"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>France</span><span class="hl-stat">14%</span></div><div class="bar-bg"><div class="bar-val" style="width:14%; background:#4f46e5;"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Australia</span><span class="hl-stat">12%</span></div><div class="bar-bg"><div class="bar-val" style="width:12%; background:#d97706;"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Germany</span><span class="hl-stat">12%</span></div><div class="bar-bg"><div class="bar-val" style="width:12%; background:#0284c7;"></div></div></div>
+            <div class="bar-row" style="margin-bottom:0;"><div class="bar-label"><span>Japan</span><span class="hl-stat">7%</span></div><div class="bar-bg"><div class="bar-val" style="width:7%; background:#be123c;"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Refugees & Case Talks -->
+        <div class="box mig-panel hidden" id="tab-refugee">
+          <span class="tag tag-rose">Slides 54 – 57</span>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Refugees (Forced Migration)</span> &amp; <span class="hl-term">Internally Displaced People</span></h4>
+          <p style="font-size:14px; margin:0 0 12px;">
+            Covers movements of <span class="hl-term">refugees</span> (crossing borders) and <span class="hl-term">internally displaced people (IDPs)</span> (displaced by conflicts <em>within</em> their country of origin), as well as people displaced by natural/environmental disasters, chemical/nuclear disasters, famine, or development projects.
+          </p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--rose-border);">
+              <strong style="color:var(--rose); font-size:14px;">Case Talk: Syrian Refugee Crisis (Slides 54 &amp; 57)</strong>
+              <p style="margin:6px 0 0; font-size:13px;">
+                From a pre-war population of <span class="hl-stat">22 million</span> (20.5M in 2014 chart), the UN identified <span class="hl-stat">13.5 million</span> needing humanitarian aid: <span class="hl-stat">&gt;6 million</span> internally displaced inside Syria (7.63M in 2014 data) and <span class="hl-stat">~5 million</span> refugees abroad—primarily in neighboring <strong>Turkey</strong> (<span class="hl-stat">1,558k</span>), <strong>Lebanon</strong> (<span class="hl-stat">1,147k</span>), <strong>Jordan</strong> (<span class="hl-stat">623k</span>), <strong>Iraq</strong> (<span class="hl-stat">234k</span>), and <strong>Europe</strong> (<span class="hl-stat">149.7k</span> total, led by Germany <span class="hl-stat">41.0k</span> &amp; Sweden <span class="hl-stat">34.2k</span>).
+              </p>
+            </div>
+
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong style="color:var(--primary); font-size:14px;">Case Talk: Venezuelan Crisis &amp; Integration Win-Win (Slides 55–56)</strong>
+              <p style="margin:6px 0 8px; font-size:13px;">
+                Amid Venezuela's crisis, <strong>Hungary</strong> accepted hundreds of refugees with Hungarian ancestry through a government-backed local charity program.
+              </p>
+              <p style="margin:0; font-size:13px;">
+                <strong>Why Hosting Refugees Benefits Host Countries (Slide 56):</strong> Granting refugees the <span class="hl-term">right to work, health, and education</span> enables rapid integration into the labor force so they become productive members of society.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span>Plain-English Guide: How do "Tourists vs. Vagabonds" and Labor Export Policy connect?</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="accordion-body">
+          <p style="margin:0;">
+            Sociologist George Ritzer's metaphor contrasts wealthy, mobile professionals/students (<strong>Tourists</strong>, who travel because they want to) with desperate workers and refugees (<strong>Vagabonds</strong>, who move because poverty or war leaves no choice). Countries like the Philippines rely on <strong>labor export</strong> to generate billions in remittances ($14.7B), but because many contract workers are vulnerable "vagabonds" in low-wage jobs abroad, they face severe risks of abuse and weak legal protection.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. MODULE 4: 3-PHASE MIGRATION HEALTH & SOCIAL MATRIX (Slides 58-61)
+    ========================================================================= -->
+    <section id="sec-phases" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 4 &bull; Slides 58 – 61</span>
+          <h2>The 3 Phases of the Migration Process (Health &amp; Social Matrix)</h2>
+        </div>
+        <span class="tag tag-emerald">Population Process</span>
+      </div>
+
+      <p style="font-size:14px; color:var(--text-muted); margin:0 0 18px;">
+        Slides 58–61 break migration down into a <strong>three-stage population process</strong>, showing how conditions at origin, during transit, and after arrival determine health and social outcomes.
+      </p>
+
+      <div class="grid-3">
+        <!-- Phase 1 -->
+        <div class="box-indigo">
+          <span class="tag tag-indigo">Phase 1 &bull; Slide 59</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Premovement Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--primary-border); margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--primary);">STATUS (Baseline Factors):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Incidence and prevalence of <strong>infectious diseases</strong>.</li>
+              <li><strong>Environmental factors:</strong> geographic, weather, toxic, and political conditions.</li>
+            </ul>
+          </div>
+          <div style="background:#1e1b4b; color:#f8fafc; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#a5b4fc;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Transmission or acquisition of disease during journey or arrival.</li>
+              <li>Background levels of nutrients, toxins, violence, physical/psychosocial trauma, and natural events (extreme temperatures, storms, fires, earthquakes).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="box-amber">
+          <span class="tag tag-amber">Phase 2 &bull; Slide 60</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Journey Itself Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid #fde68a; margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--amber);">EFFECT (Transit Conditions):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><strong>Process of movement</strong> (route safety, transport conditions).</li>
+              <li><strong>Duration of movement</strong> (length of travel &amp; delays).</li>
+            </ul>
+          </div>
+          <div style="background:#451a03; color:#fef3c7; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#fcd34d;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Accidental injury or death, violence, and <strong>Post-Traumatic Stress Disorders (PTSD)</strong>.</li>
+              <li>Temporary and permanent <strong>refugee camps</strong> causing acute-to-chronic exposures to non-endemic health risks and new health determinants.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="box-emerald">
+          <span class="tag tag-emerald">Phase 3 &bull; Slide 61</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Arrival Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--emerald-border); margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--emerald);">EFFECT (Integration Factors):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><strong>Economic status</strong> at destination.</li>
+              <li><strong>Cultural practices</strong> impacting on health.</li>
+            </ul>
+          </div>
+          <div style="background:#064e3b; color:#ecfdf5; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#6ee7b7;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Impacts on access to <strong>healthcare, nutrition, housing</strong>, and other social services (<strong>education, employment</strong>).</li>
+              <li>Shaped by expectations regarding access to and use of services.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. ACTIVE RECALL 1: SEARCHABLE KEY TERMS GLOSSARY
+    ========================================================================= -->
+    <section id="sec-glossary" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Active Recall 1</span>
+          <h2>Searchable Key Terms Glossary</h2>
+        </div>
+        <span class="tag tag-indigo" id="glossary-count">18 Core Terms</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="glossary-search" class="input-ctrl" style="flex:1; min-width:220px;" placeholder="Search terms, authors, or definitions..." />
+        <select id="glossary-cat" class="input-ctrl">
+          <option value="all">All Categories</option>
+          <option value="Demographics">Demographics &amp; Growth</option>
+          <option value="Mobility">Mobility &amp; Migration</option>
+          <option value="Labor & Policy">Labor &amp; Policy</option>
+          <option value="Phases">3-Phase Process</option>
+        </select>
+      </div>
+
+      <div class="grid-2" id="glossary-grid"></div>
+    </section>
+
+    <!-- =========================================================================
+         7. ACTIVE RECALL 2: INTERACTIVE FLIP FLASHCARDS
+    ========================================================================= -->
+    <section id="sec-flashcards" class="fc-stage">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.06em;">Active Recall 2</span>
+          <h2 style="color:#ffffff; font-size:22px;">Interactive Study Flashcards</h2>
+        </div>
+        <span id="fc-counter" class="tag" style="background:rgba(255,255,255,0.16); color:#fff; font-size:13px;">Card 1 of 12</span>
+      </div>
+
+      <div id="fc-card" class="fc-card front" role="button" tabindex="0" aria-label="Flip flashcard">
+        <span id="fc-tag" class="tag tag-indigo" style="margin-bottom:12px;">Demographics</span>
+        <h3 id="fc-front-title" style="font-size:24px; margin-bottom:10px;">Demographic Transition</h3>
+        <p id="fc-hint" style="margin:0; font-size:13px; color:#64748b;">Click or tap card to reveal meaning &amp; slide context</p>
+        <div id="fc-back-content" class="hidden">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--emerald); margin-bottom:4px;">Slide Definition</div>
+          <p id="fc-def" style="margin:0 0 12px; font-size:15px; font-weight:600; color:#0f172a;"></p>
+          <div style="padding-top:10px; border-top:1px solid #a7f3d0; font-size:13px; color:#334155;">
+            <strong style="color:var(--primary);">Plain-English Takeaway:</strong> <span id="fc-why"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button type="button" class="fc-btn" id="fc-prev">&larr; Previous</button>
+        <button type="button" class="fc-btn fc-btn-primary" id="fc-flip">Flip Card</button>
+        <button type="button" class="fc-btn" id="fc-next">Next &rarr;</button>
+        <button type="button" class="fc-btn" id="fc-shuffle">Shuffle</button>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         8. ACTIVE RECALL 3: STATEMENT I & STATEMENT II QUIZ
+    ========================================================================= -->
+    <section id="sec-quiz" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Active Recall 3 &bull; Exam Practice</span>
+          <h2>10-Question Statement I &amp; Statement II Quiz</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--text-muted);">
+            Evaluate whether <strong>Statement I</strong> and <strong>Statement II</strong> are TRUE or FALSE based on Rey R. Dela Victoria's presentation.
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="box-indigo" style="padding:8px 14px; font-size:14px; font-weight:800; color:var(--primary);">
+            Score: <span id="quiz-score">0</span> / 10
+          </div>
+          <button type="button" id="quiz-reset" class="filter-btn">Reset Quiz</button>
+        </div>
+      </div>
+
+      <div id="quiz-container"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>Global Population &amp; Mobility Study Hub</strong> &bull; Synthesized from the 61-slide presentation by <strong>Rey R. Dela Victoria, MPA</strong> (MADE4Learners Framework).
+  </footer>
+
+  <!-- =========================================================================
+       SINGLE SELF-CONTAINED VANILLA JS BLOCK (DOMContentLoaded)
+  ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* -----------------------------------------------------------------------
+         1. HIGHLIGHT KEY TERMS TOGGLE
+      ----------------------------------------------------------------------- */
+      var hlToggleBtn = document.getElementById("hl-toggle");
+      var hlToggleLabel = document.getElementById("hl-toggle-label");
+      var highlightsOn = true;
+
+      hlToggleBtn.addEventListener("click", function () {
+        highlightsOn = !highlightsOn;
+        if (highlightsOn) {
+          document.body.classList.add("highlights-on");
+          hlToggleBtn.classList.remove("off");
+          hlToggleBtn.setAttribute("aria-pressed", "true");
+          hlToggleLabel.textContent = "Highlight Key Terms: ON";
+        } else {
+          document.body.classList.remove("highlights-on");
+          hlToggleBtn.classList.add("off");
+          hlToggleBtn.setAttribute("aria-pressed", "false");
+          hlToggleLabel.textContent = "Highlight Key Terms: OFF";
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         2. PLAIN-ENGLISH GUIDE ACCORDIONS
+      ----------------------------------------------------------------------- */
+      var accTriggers = document.querySelectorAll(".accordion-trigger");
+      accTriggers.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var parent = btn.parentElement;
+          var isOpen = parent.classList.toggle("open");
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          var icon = btn.querySelector(".acc-icon");
+          if (icon) {
+            icon.textContent = isOpen ? "\u2212" : "+";
+          }
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. 1950-2050 WORLD POPULATION MILESTONE EXPLORER (Slide 12)
+      ----------------------------------------------------------------------- */
+      var milestones = [
+        {
+          year: "1960",
+          pop: "3 Billion People",
+          pct: 33,
+          text: "Starting from ~2.5 billion in 1950, post-WWII sanitation, antibiotics, and vaccines sharply lowered mortality rates and pushed humanity to 3 billion by 1960."
+        },
+        {
+          year: "1974",
+          pop: "4 Billion People",
+          pct: 44,
+          text: "Added 1 billion people in just 14 years as Green Revolution agricultural advances expanded global food supply."
+        },
+        {
+          year: "1987",
+          pop: "5 Billion People",
+          pct: 56,
+          text: "Added another billion in 13 years, driven by rapid population growth across developing nations in Asia, Africa, and Latin America."
+        },
+        {
+          year: "1999",
+          pop: "6 Billion People",
+          pct: 67,
+          text: "Reached 6 billion right before the turn of the century (12-year interval), marking peak annual population additions."
+        },
+        {
+          year: "2011",
+          pop: "7 Billion People",
+          pct: 78,
+          text: "Passed 7 billion in 2011 as global life expectancy continued rising, even as fertility rates began declining worldwide."
+        },
+        {
+          year: "2025",
+          pop: "~8 Billion People (8.22B Live)",
+          pct: 89,
+          text: "Crossed 8 billion in the mid-2020s (reaching 8,218,295,976 on April 20, 2025), with India overtaking China as the #1 most populous nation."
+        },
+        {
+          year: "2042",
+          pop: "9 Billion People (Projected)",
+          pct: 100,
+          text: "Projected to reach 9 billion around 2042—taking ~17 years instead of 12 as growth slows toward late 21st-century stabilization."
+        }
+      ];
+
+      var msButtons = document.querySelectorAll(".ms-btn");
+      var msYearEl = document.getElementById("ms-year");
+      var msTitleEl = document.getElementById("ms-title");
+      var msContextEl = document.getElementById("ms-context");
+      var msPctLabelEl = document.getElementById("ms-pct-label");
+      var msBarEl = document.getElementById("ms-bar");
+
+      msButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-ms"), 10);
+          var data = milestones[idx];
+          if (!data) return;
+
+          msButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+
+          msYearEl.textContent = "Milestone Year: " + data.year;
+          msTitleEl.textContent = data.pop;
+          msContextEl.textContent = data.text;
+          msPctLabelEl.textContent = data.pct + "% of 9B Projection";
+          msBarEl.style.width = data.pct + "%";
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         4. PROS & CONS FILTER (Module 2)
+      ----------------------------------------------------------------------- */
+      var pcFilterBtns = document.querySelectorAll("#pc-filters .filter-btn");
+      var pcCards = document.querySelectorAll(".pc-card");
+
+      pcFilterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-pc");
+          pcFilterBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+
+          pcCards.forEach(function (card) {
+            var type = card.getAttribute("data-type");
+            if (choice === "all" || type === choice) {
+              card.classList.remove("hidden");
+            } else {
+              card.classList.add("hidden");
+            }
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         5. 5-TAB MIGRATION EXPLORER (Module 3)
+      ----------------------------------------------------------------------- */
+      var tabBtns = document.querySelectorAll("#mig-tabs .tab-btn");
+      var migPanels = document.querySelectorAll(".mig-panel");
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+
+          migPanels.forEach(function (panel) {
+            if (panel.id === targetId) {
+              panel.classList.remove("hidden");
+            } else {
+              panel.classList.add("hidden");
+            }
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         6. SEARCHABLE KEY TERMS GLOSSARY (18 Core Terms)
+      ----------------------------------------------------------------------- */
+      var glossaryTerms = [
+        { term: "Population", cat: "Demographics", slide: "Slide 5", def: "The number of people living in a particular place (Oxford English Dictionary, 2010)." },
+        { term: "Overpopulation", cat: "Demographics", slide: "Slide 6", def: "Occurs when a species population exceeds the carrying capacity of its ecological niche due to higher fertility, lower mortality, immigration, or resource depletion." },
+        { term: "World Population", cat: "Demographics", slide: "Slide 11", def: "Total number of humans currently living—estimated at 8,218,295,976 as of April 20, 2025." },
+        { term: "Demographic Transition", cat: "Demographics", slide: "Slides 15–17", def: "A singular historical period during which fertility and mortality rates decline from high levels to low levels; pace and timing vary by country, creating a life expectancy gap (Shigeyuki et al., 2002)." },
+        { term: "Old-Age Dependency Ratio", cat: "Demographics", slide: "Slide 26", def: "Ratio of seniors aged 65+ to working-age adults (15–64). In the EU27, it drops from 4 workers per senior in 2010 to only 2 in 2060." },
+        { term: "Immigration", cat: "Mobility", slide: "Slide 29", def: "Movement of people INTO an area or country." },
+        { term: "Emigration", cat: "Mobility", slide: "Slide 29", def: "Movement of people OUT OF an area or country." },
+        { term: "Mobility", cat: "Mobility", slide: "Slide 30", def: "Movement of people from place to place, job to job, or social class to social class." },
+        { term: "Population Mobility (Migration)", cat: "Mobility", slide: "Slide 31", def: "Geographic movement of people involving a change in the place of usual residence, with the intention of staying permanently or for a long period." },
+        { term: "Internal vs. International Migration", cat: "Mobility", slide: "Slides 33–35", def: "Internal migration occurs within a country; international migration crosses national borders (1 in 7 people live outside their origin country/region)." },
+        { term: "Rural-Urban vs. Counter-Urbanisation", cat: "Mobility", slide: "Slides 49–50", def: "Rural-urban migration is rapid movement to cities in developing nations; counter-urbanisation is movement from big cities to smaller communities in developed nations for quality of life." },
+        { term: "Voluntary vs. Forced Migration", cat: "Mobility", slide: "Slides 37–38", def: "Voluntary migration seeks better economic/social wellbeing or freedom; forced migration is driven by war, civil unrest, or natural disasters beyond individual control." },
+        { term: "Tourists vs. Vagabonds (Ritzer, 2015)", cat: "Mobility", slide: "Slide 39", def: "Tourists move because they want to and can afford it; Vagabonds move because they have to." },
+        { term: "Push vs. Pull Factors", cat: "Labor & Policy", slide: "Slide 43", def: "Push factors drive workers out (lack of employment at home); Pull factors attract workers abroad (work available elsewhere)." },
+        { term: "Contract Migration & Guest Workers", cat: "Labor & Policy", slide: "Slides 41–45", def: "Temporary employment abroad for a contracted period, generating remittances (India $24.5B, China $21.1B, Philippines $14.7B per Malkin 2007) alongside risks of worker abuse." },
+        { term: "Transnational Corporations (TNCs)", cat: "Labor & Policy", slide: "Slide 51", def: "Parent enterprises and their foreign affiliates (e.g., Nike, Volkswagen) operating across countries, driving international movement of executives and professionals." },
+        { term: "Foreign vs. Credit-Mobile Students", cat: "Labor & Policy", slide: "Slides 52–53", def: "Foreign students enroll in full degree programs abroad (US hosts 35%, UK 20%); credit-mobile students (e.g., EU Erasmus) earn exchange credits while enrolled at home (Van Mol & Ekamper, 2016)." },
+        { term: "Premovement, Journey & Arrival Phases", cat: "Phases", slide: "Slides 58–61", def: "Three-stage migration health model covering origin disease/environment (Phase 1), transit injury/PTSD/refugee camps (Phase 2), and destination economic/cultural access to services (Phase 3)." }
+      ];
+
+      var glossaryGrid = document.getElementById("glossary-grid");
+      var glossarySearch = document.getElementById("glossary-search");
+      var glossaryCat = document.getElementById("glossary-cat");
+      var glossaryCount = document.getElementById("glossary-count");
+
+      function renderGlossary() {
+        var q = glossarySearch.value.toLowerCase().trim();
+        var cat = glossaryCat.value;
+        var filtered = glossaryTerms.filter(function (item) {
+          var matchCat = (cat === "all" || item.cat === cat);
+          var matchText = !q ||
+            item.term.toLowerCase().indexOf(q) !== -1 ||
+            item.def.toLowerCase().indexOf(q) !== -1 ||
+            item.slide.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchText;
+        });
+
+        glossaryCount.textContent = filtered.length + " Term" + (filtered.length === 1 ? "" : "s");
+        glossaryGrid.innerHTML = "";
+
+        if (filtered.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "box";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = "No matching terms found. Try clearing your search filter.";
+          glossaryGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (item) {
+          var card = document.createElement("div");
+          card.className = "box";
+
+          var topRow = document.createElement("div");
+          topRow.style.display = "flex";
+          topRow.style.justifyContent = "space-between";
+          topRow.style.alignItems = "center";
+          topRow.style.gap = "8px";
+          topRow.style.marginBottom = "6px";
+
+          var catSpan = document.createElement("span");
+          catSpan.className = "tag tag-indigo";
+          catSpan.textContent = item.cat;
+
+          var slideSpan = document.createElement("span");
+          slideSpan.style.fontSize = "11px";
+          slideSpan.style.fontWeight = "700";
+          slideSpan.style.color = "#64748b";
+          slideSpan.textContent = item.slide;
+
+          topRow.appendChild(catSpan);
+          topRow.appendChild(slideSpan);
+
+          var title = document.createElement("h4");
+          title.style.fontSize = "15px";
+          title.style.marginBottom = "6px";
+          var termSpan = document.createElement("span");
+          termSpan.className = "hl-term";
+          termSpan.textContent = item.term;
+          title.appendChild(termSpan);
+
+          var desc = document.createElement("p");
+          desc.style.margin = "0";
+          desc.style.fontSize = "13px";
+          desc.style.color = "#334155";
+          desc.textContent = item.def;
+
+          card.appendChild(topRow);
+          card.appendChild(title);
+          card.appendChild(desc);
+          glossaryGrid.appendChild(card);
+        });
+      }
+
+      glossarySearch.addEventListener("input", renderGlossary);
+      glossaryCat.addEventListener("change", renderGlossary);
+      renderGlossary();
+
+      /* -----------------------------------------------------------------------
+         7. INTERACTIVE FLASHCARDS (12 Cards)
+      ----------------------------------------------------------------------- */
+      var flashcards = [
+        {
+          tag: "Demographics \u2022 Slide 6",
+          term: "Overpopulation",
+          def: "Occurs when a species population exceeds the carrying capacity of its ecological niche (from higher births, lower mortality, immigration, or resource depletion).",
+          why: "It depends on resource capacity, not just raw headcount."
+        },
+        {
+          tag: "Demographics \u2022 Slides 15–17",
+          term: "Demographic Transition",
+          def: "A singular historical period where fertility and mortality rates decline from high to low levels; pace and timing vary, creating a life expectancy gap between Japan/West and the rest of the world.",
+          why: "Explains both why developing nations grew rapidly and why rich nations are aging."
+        },
+        {
+          tag: "Demographics \u2022 Slide 26",
+          term: "Old-Age Dependency Ratio",
+          def: "Ratio of people 65+ to working-age adults (15–64). In the EU27, it drops from 4 working-age adults per senior (2010) to only 2 (2060).",
+          why: "Fewer workers supporting more retirees creates labor shortages and pension strain."
+        },
+        {
+          tag: "Mobility \u2022 Slide 29",
+          term: "Immigration vs. Emigration",
+          def: "Immigration is movement INTO an area; Emigration is movement OUT OF an area.",
+          why: "Remember: IN = Immigration, EXIT = Emigration."
+        },
+        {
+          tag: "Mobility \u2022 Slides 30–31",
+          term: "Mobility vs. Population Mobility",
+          def: "Mobility is movement from place to place, job to job, or social class to social class. Population mobility (migration) is geographic movement changing one's usual residence permanently or long-term.",
+          why: "Commuting or changing jobs is mobility, whereas moving residence is migration."
+        },
+        {
+          tag: "Mobility \u2022 Slide 39",
+          term: "Tourists vs. Vagabonds (Ritzer, 2015)",
+          def: "Tourists are on the move because they want to be and can afford it; Vagabonds are on the move because they have to be.",
+          why: "Highlights the global inequality between privileged travelers and desperate migrants."
+        },
+        {
+          tag: "Mobility \u2022 Slides 49–50",
+          term: "Rural-Urban vs. Counter-Urbanisation",
+          def: "Rural-urban migration drives rapid city growth in the developing world; counter-urbanisation is leaving big cities for smaller communities in the developed world for quality of life.",
+          why: "Developing countries are urbanizing rapidly while rich countries see suburban/rural lifestyle shifts."
+        },
+        {
+          tag: "Labor Policy \u2022 Slides 43–44",
+          term: "Push/Pull Factors & Remittances",
+          def: "Push factors (lack of jobs at home) and pull factors (work available elsewhere) drive labor migration, generating huge remittances: India $24.5B, China $21.1B, Philippines $14.7B (Malkin, 2007).",
+          why: "Remittances keep home economies afloat, even as families endure separation."
+        },
+        {
+          tag: "Labor Policy \u2022 Slides 45–48",
+          term: "Labor Export Risks & Westphalian Barriers",
+          def: "Migrant workers (e.g., >500k domestic workers in Saudi Arabia) risk abuse and unpaid wages, while states restrict migration over sovereignty, workforce loss (Shamir, 2005), and security.",
+          why: "Shows the human and political costs behind labor export policies."
+        },
+        {
+          tag: "Mobility \u2022 Slide 51",
+          term: "Business Migration & TNCs",
+          def: "Transnational Corporations (parent enterprises and foreign affiliates like Nike and Volkswagen) drive the international movement of highly qualified executives and professionals.",
+          why: "Corporate globalization creates a borderless career track for top executives."
+        },
+        {
+          tag: "Mobility \u2022 Slides 52–53",
+          term: "Foreign vs. Credit-Mobile Students",
+          def: "Foreign students enroll in full degree courses abroad (US 35%, UK 20%); credit-mobile students (e.g., EU Erasmus) earn exchange credits while enrolled at home.",
+          why: "Distinguishes full international degree seekers from short-term exchange students."
+        },
+        {
+          tag: "Phases \u2022 Slides 58–61",
+          term: "3 Phases of Migration",
+          def: "1) Premovement (origin disease/environment), 2) Journey Itself (transit injury, PTSD, refugee camps), and 3) Arrival (economic & cultural access to healthcare, housing, jobs, education).",
+          why: "Migrant health and wellbeing depend on every stage of the journey, not just arrival."
+        }
+      ];
+
+      var fcIndex = 0;
+      var fcFlipped = false;
+      var fcCardEl = document.getElementById("fc-card");
+      var fcCounterEl = document.getElementById("fc-counter");
+      var fcTagEl = document.getElementById("fc-tag");
+      var fcFrontTitleEl = document.getElementById("fc-front-title");
+      var fcHintEl = document.getElementById("fc-hint");
+      var fcBackContentEl = document.getElementById("fc-back-content");
+      var fcDefEl = document.getElementById("fc-def");
+      var fcWhyEl = document.getElementById("fc-why");
+
+      function renderFlashcard() {
+        var card = flashcards[fcIndex];
+        fcCounterEl.textContent = "Card " + (fcIndex + 1) + " of " + flashcards.length;
+        fcTagEl.textContent = card.tag;
+        fcFrontTitleEl.textContent = card.term;
+        fcDefEl.textContent = card.def;
+        fcWhyEl.textContent = card.why;
+
+        if (fcFlipped) {
+          fcCardEl.classList.remove("front");
+          fcCardEl.classList.add("back");
+          fcHintEl.classList.add("hidden");
+          fcBackContentEl.classList.remove("hidden");
+        } else {
+          fcCardEl.classList.remove("back");
+          fcCardEl.classList.add("front");
+          fcHintEl.classList.remove("hidden");
+          fcBackContentEl.classList.add("hidden");
+        }
+      }
+
+      function toggleFlashcard() {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      }
+
+      fcCardEl.addEventListener("click", toggleFlashcard);
+      fcCardEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFlashcard();
+        }
+      });
+
+      document.getElementById("fc-flip").addEventListener("click", toggleFlashcard);
+
+      document.getElementById("fc-prev").addEventListener("click", function () {
+        fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById("fc-next").addEventListener("click", function () {
+        fcIndex = (fcIndex + 1) % flashcards.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById("fc-shuffle").addEventListener("click", function () {
+        for (var i = flashcards.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = flashcards[i];
+          flashcards[i] = flashcards[j];
+          flashcards[j] = temp;
+        }
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      renderFlashcard();
+
+      /* -----------------------------------------------------------------------
+         8. 10-QUESTION STATEMENT I & STATEMENT II QUIZ
+      ----------------------------------------------------------------------- */
+      var standardChoices = [
+        "A. Statement I is TRUE; Statement II is FALSE.",
+        "B. Statement I is FALSE; Statement II is TRUE.",
+        "C. Both Statement I and Statement II are TRUE.",
+        "D. Both Statement I and Statement II are FALSE."
+      ];
+
+      var quizQuestions = [
+        {
+          num: 1,
+          ref: "Slides 5–10",
+          s1: "Overpopulation occurs when a species population exceeds the carrying capacity of its ecological niche, which can result from higher fertility, lower mortality, increased immigration, or resource depletion.",
+          s2: "As of April 20, 2025, China ranks #1 in world population ahead of India at #2.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 6). Statement II is FALSE (Slides 7–10): India ranks #1 (1,463,865,525) ahead of China at #2 (1,416,096,094)."
+        },
+        {
+          num: 2,
+          ref: "Slides 15–17",
+          s1: "Every country experiences the Demographic Transition at the exact same pace and historical timing.",
+          s2: "According to Shigeyuki et al. (2002), the demographic transition created an enormous gap in life expectancy between Japan and the West on one hand, and the rest of the world on the other.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 15): while the outline is the same, pace and timing vary by country. Statement II is TRUE (Slide 16)."
+        },
+        {
+          num: 3,
+          ref: "Slides 18 & 26",
+          s1: "In the EU27, the old-age dependency ratio [65+ / (15–64)] drops from 4 working-age people per senior in 2010 to only 2 working-age people per senior by 2060.",
+          s2: "Rapid population growth accelerates climate change when meeting energy demands, though human ingenuity can apply technology as a coping mechanism.",
+          s1True: true,
+          s2True: true,
+          answer: 2,
+          exp: "Both statements are TRUE: Slide 26 details the EU27 drop from 4 workers per senior (2010) to 2 (2060), and Slide 18 outlines energy-driven climate change alongside technology as a coping mechanism."
+        },
+        {
+          num: 4,
+          ref: "Slides 29 & 35",
+          s1: "Immigration refers to the movement of people OUT OF an area, whereas emigration refers to the movement of people INTO an area.",
+          s2: "According to the Human Development Report cited in the lecture, only 1 out of every 50 people lives outside their country or region of origin.",
+          s1True: false,
+          s2True: false,
+          answer: 3,
+          exp: "Both statements are FALSE: Slide 29 defines Immigration as movement INTO an area and Emigration as movement OUT OF an area. Slide 35 states that 1 out of 7 people live outside their origin country/region."
+        },
+        {
+          num: 5,
+          ref: "Slides 37–39",
+          s1: "According to Ritzer (2015), 'Tourists' are people on the move because they want to be and can afford it, whereas 'Vagabonds' are on the move because they have to be.",
+          s2: "Forced migration occurs when people voluntarily relocate purely to maximize luxury savings and career prestige.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 39). Statement II is FALSE (Slide 38): forced migration is triggered by circumstances beyond an individual's control, such as natural disasters, civil unrest, or war."
+        },
+        {
+          num: 6,
+          ref: "Slides 49–50",
+          s1: "Counter-urbanisation happens mainly in developing countries when rural farmers rush into megacities for factory jobs.",
+          s2: "Rural-urban migration in the developing world has led to rapid population growth in the size of cities and the proportion of people living in urban areas.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 50): counter-urbanisation occurs in the developed world when people leave large cities for smaller communities for quality-of-life reasons. Statement II is TRUE (Slide 49)."
+        },
+        {
+          num: 7,
+          ref: "Slides 43–44",
+          s1: "Labor migration is driven by push factors (such as lack of employment in home countries) and pull factors (such as work available elsewhere).",
+          s2: "According to Malkin (2007), the Philippines ($14.7 billion) is one of the global leaders in remittance flows alongside India ($24.5 billion) and China ($21.1 billion).",
+          s1True: true,
+          s2True: true,
+          answer: 2,
+          exp: "Both statements are TRUE: Slide 43 defines push and pull factors for labor migration, and Slide 44 reports Malkin's (2007) remittance leaders."
+        },
+        {
+          num: 8,
+          ref: "Slides 45–48",
+          s1: "Foreign domestic workers in Saudi Arabia have universally enjoyed full legal protection with zero cases of unpaid wages or abuse.",
+          s2: "States rarely restrict labor migration because the Westphalian conception of the nation-state promotes completely open, unguarded borders.",
+          s1True: false,
+          s2True: false,
+          answer: 3,
+          exp: "Both statements are FALSE: Slide 45 documents widespread underpayment, overwork, confinement, and abuse among foreign workers in Saudi Arabia, while Slides 46–48 show that Westphalian sovereignty, workforce loss (Shamir, 2005), and security concerns drive border restrictions."
+        },
+        {
+          num: 9,
+          ref: "Slides 52–54",
+          s1: "Credit-mobile students (such as in the EU's Erasmus programme) remain enrolled in their home countries while receiving credits from foreign institutions, whereas foreign students enroll in degree courses abroad.",
+          s2: "The United States hosts 35% of all Syrian refugees, while neighboring countries like Turkey, Lebanon, and Jordan accepted none.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 52). Statement II is FALSE (Slides 53–54): 35% is the U.S. share of foreign students, whereas neighboring nations (Turkey 1,558k, Lebanon 1,147k, Jordan 623k) absorbed the vast majority of Syrian refugees."
+        },
+        {
+          num: 10,
+          ref: "Slides 58–61",
+          s1: "In Phase 1 (Premovement), economic status and cultural practices at the destination determine access to housing and public schools.",
+          s2: "In Phase 2 (Journey Itself), the process and duration of movement as well as temporary or permanent refugee camps can result in accidental injury, death, PTSD, and exposure to non-endemic health risks.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 61): economic status and cultural practices belong to Phase 3 (Arrival), while Phase 1 (Premovement) involves origin infectious diseases and environmental factors. Statement II is TRUE (Slide 60)."
+        }
+      ];
+
+      var userAnswers = new Array(quizQuestions.length).fill(null);
+      var quizContainer = document.getElementById("quiz-container");
+      var quizScoreEl = document.getElementById("quiz-score");
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        var score = 0;
+
+        quizQuestions.forEach(function (q, qIdx) {
+          var chosen = userAnswers[qIdx];
+          var answered = (chosen !== null);
+          var isRight = (chosen === q.answer);
+          if (answered && isRight) {
+            score++;
+          }
+
+          var wrapper = document.createElement("div");
+          wrapper.className = "quiz-item" + (answered ? (isRight ? " correct" : " incorrect") : "");
+
+          // Header row
+          var topRow = document.createElement("div");
+          topRow.style.display = "flex";
+          topRow.style.justifyContent = "space-between";
+          topRow.style.alignItems = "center";
+          topRow.style.gap = "8px";
+          topRow.style.marginBottom = "12px";
+
+          var qTitle = document.createElement("strong");
+          qTitle.style.fontSize = "15px";
+          qTitle.style.color = "#0f172a";
+          qTitle.textContent = "Question " + q.num + " of " + quizQuestions.length;
+
+          var qRef = document.createElement("span");
+          qRef.className = "tag tag-indigo";
+          qRef.textContent = q.ref;
+
+          topRow.appendChild(qTitle);
+          topRow.appendChild(qRef);
+          wrapper.appendChild(topRow);
+
+          // Statement I & II Grid
+          var stmtGrid = document.createElement("div");
+          stmtGrid.className = "grid-2";
+
+          function buildStmtBox(label, text, isTrueVal) {
+            var box = document.createElement("div");
+            box.className = "stmt-box" + (answered ? (isTrueVal ? " stmt-true" : " stmt-false") : "");
+
+            var hd = document.createElement("div");
+            hd.className = "stmt-header";
+
+            var lblSpan = document.createElement("span");
+            lblSpan.textContent = label;
+            hd.appendChild(lblSpan);
+
+            if (answered) {
+              var badge = document.createElement("span");
+              badge.className = "badge-tf " + (isTrueVal ? "badge-true" : "badge-false");
+              badge.textContent = isTrueVal ? "\u2713 TRUE" : "\u2715 FALSE";
+              hd.appendChild(badge);
+            }
+
+            var p = document.createElement("p");
+            p.style.margin = "0";
+            p.style.fontSize = "13.5px";
+            p.style.color = "#1e293b";
+            p.textContent = text;
+
+            box.appendChild(hd);
+            box.appendChild(p);
+            return box;
+          }
+
+          stmtGrid.appendChild(buildStmtBox("Statement I", q.s1, q.s1True));
+          stmtGrid.appendChild(buildStmtBox("Statement II", q.s2, q.s2True));
+          wrapper.appendChild(stmtGrid);
+
+          // 4 Options Grid
+          var optGrid = document.createElement("div");
+          optGrid.className = "opt-grid";
+
+          standardChoices.forEach(function (optText, oIdx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = optText;
+
+            if (answered) {
+              btn.disabled = true;
+              if (oIdx === q.answer) {
+                btn.classList.add("opt-correct");
+              } else if (oIdx === chosen) {
+                btn.classList.add("opt-wrong");
+              } else {
+                btn.classList.add("opt-dim");
+              }
+            } else {
+              btn.addEventListener("click", function () {
+                userAnswers[qIdx] = oIdx;
+                renderQuiz();
+              });
+            }
+
+            optGrid.appendChild(btn);
+          });
+
+          wrapper.appendChild(optGrid);
+
+          // Feedback Explanation
+          if (answered) {
+            var fb = document.createElement("div");
+            fb.className = "quiz-feedback " + (isRight ? "fb-ok" : "fb-no");
+            var lead = document.createElement("strong");
+            lead.textContent = isRight ? "\u2713 Correct! " : "\u2715 Incorrect. ";
+            fb.appendChild(lead);
+            fb.appendChild(document.createTextNode(q.exp));
+            wrapper.appendChild(fb);
+          }
+
+          quizContainer.appendChild(wrapper);
+        });
+
+        quizScoreEl.textContent = String(score);
+      }
+
+      document.getElementById("quiz-reset").addEventListener("click", function () {
+        userAnswers = new Array(quizQuestions.length).fill(null);
+        renderQuiz();
+      });
+
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
